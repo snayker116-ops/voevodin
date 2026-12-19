@@ -1,0 +1,22 @@
+name: Restore verified homepage
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/restore-index.yml']
+permissions:
+  contents: write
+jobs:
+  restore:
+    if: github.event.before == '792fe4afdb2b3349dbca681bd25237e7933f3d85'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+      - name: Recover original upload and verify exact file
+        run: |
+          git show 1ec164464e3ba5b954e1bbba2e6d2d94a162b35a:ind333333ex.html > index.html
+          echo '8be3595669ba96c6cf4bf19a7527c468e1dff0cc79fff3dbf9bdd8ec3e31494f  index.html' | sha256sum -c -
+          git add index.html
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Restore verified site as index.html'
+          git push origin HEAD:main
